@@ -313,16 +313,16 @@ def get_visdrone_loaders(base_dir, img_size=640,
     base = Path(base_dir)
 
     train_ds = VisDroneDataset(
-        img_dir  = base / "VisDrone2019-DET-train" / "images",
-        ann_dir  = base / "VisDrone2019-DET-train" / "annotations",
+        img_dir  = base / "images" / "train" ,
+        ann_dir  = base / "labels" / "train" ,
         img_size = img_size,
         augment  = True,
         mosaic   = True,
         cache    = cache,
     )
     val_ds = VisDroneDataset(
-        img_dir  = base / "VisDrone2019-DET-val" / "images",
-        ann_dir  = base / "VisDrone2019-DET-val" / "annotations",
+        img_dir  = base / "images" / "val",
+        ann_dir  = base / "labels" / "val",
         img_size = img_size,
         augment  = False,
         mosaic   = False,

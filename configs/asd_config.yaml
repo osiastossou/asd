@@ -1,0 +1,84 @@
+# ASD Configuration File
+
+model:
+  name: "AdaptiveStageDetector"
+  num_classes: 80
+  img_size: 640
+
+backbone:
+  type: "resnet50"
+  pretrained: true
+  freeze_bn: false
+  out_indices: [1, 2, 3, 4]   # C2, C3, C4, C5
+
+fpn:
+  in_channels: [256, 512, 1024, 2048]
+  out_channels: 256
+  num_levels: 5
+
+router:
+  hidden_dim: 256
+  threshold: 0.5               # Score > threshold → two-stage
+  pool_size: 4
+  lambda_efficiency: 0.1       # Pénalité pour usage excessif two-stage
+
+one_stage_head:
+  num_anchors: 3
+  strides: [8, 16, 32]
+  anchor_sizes:
+    - [10, 13, 16, 30, 33, 23]
+    - [30, 61, 62, 45, 59, 119]
+    - [116, 90, 156, 198, 373, 326]
+
+two_stage_head:
+  rpn:
+    anchor_sizes: [32, 64, 128, 256, 512]
+    aspect_ratios: [0.5, 1.0, 2.0]
+    nms_thresh: 0.7
+    pre_nms_top_n: 2000
+    post_nms_top_n: 1000
+  roi:
+    pool_size: 7
+    fc_dim: 1024
+
+training:
+  epochs: 100
+  batch_size: 16
+  num_workers: 4
+  
+  optimizer:
+    type: "AdamW"
+    lr: 0.001
+    weight_decay: 0.0001
+  
+  scheduler:
+    type: "CosineAnnealingLR"
+    T_max: 100
+    eta_min: 0.00001
+
+  loss:
+    lambda_det: 1.0
+    lambda_routing: 0.5
+    lambda_efficiency: 0.1
+    alpha_warmup_epochs: 10    # Epochs avant d'activer la routing loss
+
+  augmentation:
+    mosaic: true
+    mixup: true
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.4
+    flipud: 0.0
+    fliplr: 0.5
+    degrees: 0.0
+    translate: 0.1
+    scale: 0.5
+
+evaluation:
+  iou_threshold: 0.5
+  conf_threshold: 0.25
+  nms_threshold: 0.45
+
+inference:
+  default_speed_budget: 30     # ms
+  device: "cuda"

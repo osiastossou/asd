@@ -1,0 +1,95 @@
+# ASD — Configuration VisDrone2019-DET
+model:
+  name: "AdaptiveStageDetector"
+  num_classes: 10
+  img_size: 640
+
+backbone:
+  type: "resnet50"
+  pretrained: true
+  freeze_bn: false
+
+fpn:
+  in_channels: [256, 512, 1024, 2048]
+  out_channels: 256
+  num_levels: 5
+
+router:
+  hidden_dim: 256
+  threshold: 0.40
+  pool_size: 4
+  lambda_efficiency: 0.05
+
+one_stage_head:
+  num_anchors: 3
+  strides: [8, 16, 32]
+  anchor_sizes:
+    - [4,  5,  8,  10, 13, 10]
+    - [10, 14, 23, 18, 15, 28]
+    - [23, 35, 37, 59, 56, 37]
+
+two_stage_head:
+  rpn:
+    anchor_sizes: [16, 32, 64, 128, 256]
+    aspect_ratios: [0.5, 1.0, 2.0]
+    nms_thresh: 0.7
+    pre_nms_top_n: 3000
+    post_nms_top_n: 1500
+  roi:
+    pool_size: 7
+    fc_dim: 1024
+
+training:
+  epochs: 2
+  batch_size: 8
+  num_workers: 4
+
+  optimizer:
+    type: "AdamW"
+    lr: 0.0005
+    weight_decay: 0.0001
+
+  scheduler:
+    type: "CosineAnnealingLR"
+    T_max: 50
+    eta_min: 0.000005
+
+  loss:
+    lambda_det: 1.0
+    lambda_routing: 0.5
+    lambda_efficiency: 0.05
+    alpha_warmup_epochs: 8
+
+  augmentation:
+    mosaic: true
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.4
+    fliplr: 0.5
+    scale: 0.5
+
+evaluation:
+  iou_threshold: 0.5
+  conf_threshold: 0.25
+  nms_threshold: 0.45
+
+inference:
+  default_speed_budget: 50
+  device: "cuda"
+
+visdrone:
+  base_dir: "/kaggle/input/visdrone"
+  train_subdir: "VisDrone2019-DET-train"
+  val_subdir: "VisDrone2019-DET-val"
+  num_classes: 10
+  class_names:
+    - pedestrian
+    - people
+    - bicycle
+    - car
+    - van
+    - truck
+    - tricycle
+    - awning-tricycle
+    - bus
+    - motor
